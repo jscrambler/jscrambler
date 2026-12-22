@@ -78,10 +78,16 @@ module.exports = async function generateSourceMaps(payload) {
 
   // add all original sources and sourceContents
   metroSourceMapConsumer.sources.forEach(function (sourceFile) {
-    finalSourceMapGenerator._sources.add(sourceFile)
-    var sourceContent = metroSourceMapConsumer.sourceContentFor(sourceFile);
-    if (shouldAddSourceContent && sourceContent != null) {
-      finalSourceMapGenerator.setSourceContent(sourceFile, sourceContent)
+    finalSourceMapGenerator._sources.add(sourceFile);
+    if (shouldAddSourceContent) {
+      // Metro lists assets (images, fonts) as sources without content.
+      // So we force the second argument of the sourceContentfor function (nullorMissing)
+      // to true so that instead of an error the sourceContent is simply null,
+      // which then skips the setSourceContent if.
+      const sourceContent = metroSourceMapConsumer.sourceContentFor(sourceFile, true);
+      if (sourceContent != null) {
+        finalSourceMapGenerator.setSourceContent(sourceFile, sourceContent);
+      }
     }
   });
 
