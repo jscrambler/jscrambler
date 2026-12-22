@@ -20,7 +20,8 @@
   "dependencies": {
     "commander": "^2.20.0",
     "fs-extra": "^8.0.1",
-    "jscrambler": "workspace:*"
+    "jscrambler": "workspace:*",
+    "source-map": "^0.6.1"
   },
   "keywords": [
     "jscrambler",
