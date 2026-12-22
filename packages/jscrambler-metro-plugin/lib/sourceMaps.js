@@ -2,6 +2,7 @@ const {readFile} = require('fs-extra');
 const sourceMap = require('source-map');
 const {
   buildNormalizePath,
+  eachMetroMapping,
   extractLocs
 } = require('./utils');
 const {
@@ -94,7 +95,7 @@ module.exports = async function generateSourceMaps(payload) {
   let shiftLines = 0;
   let tmpShiftLine = 0;
   let currSource;
-  metroSourceMapConsumer.eachMapping(mapping => {
+  eachMetroMapping(JSONMetroSourceMap, (mapping) => {
     const original = mapping.originalLine ? {line: mapping.originalLine, column: mapping.originalColumn} : null;
     let newMappings = [{
       original,

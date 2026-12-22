@@ -4,6 +4,7 @@ const {Command} = require('commander');
 const {Readable} = require('stream');
 const { sep } = require('path');
 const metroSourceMap = require('metro-source-map');
+const sourceMap = require('source-map');
 const {
   JSCRAMBLER_EXTS,
   JSCRAMBLER_END_ANNOTATION,
@@ -224,6 +225,40 @@ function buildModuleSourceMap(output, modulePath, source) {
       }
     ])
     .toString(modulePath);
+}
+
+/**
+ * Call `callback` for each mapping of a Metro source map, in generated order.
+ *
+ * How Metro stores names: since Metro 0.86, the source map is indexed. It has one section for
+ * each module. Each section has its own `names` list, which starts at index 0. A mapping stores
+ * the index of its name in that list, not the name itself.
+ *
+ * previously this caused a bug in source-map 0.6.1: when its indexed consumer reads a section, it checks
+ * `if (mapping.name)`. Index 0 is falsy, so the first name of each section becomes `null`.
+ * The build succeeds, but these names are missing from the final source map.
+ *
+ * The fix was reading each section with its own (flat) consumer, which handles index 0 correctly.
+ *
+ * @param {object} metroMap parsed Metro source map (flat or indexed)
+ * @param {function(object): void} callback receives the same mapping object as SourceMapConsumer#eachMapping
+ */
+function eachMetroMapping(metroMap, callback) {
+  const sections = metroMap.sections || [
+    { offset: { line: 0, column: 0 }, map: metroMap },
+  ];
+  sections.forEach(({ offset, map }) => {
+    new sourceMap.SourceMapConsumer(map).eachMapping((mapping) => {
+      callback({
+        ...mapping,
+        generatedLine: mapping.generatedLine + offset.line,
+        // the column offset applies only to the first line of the section
+        generatedColumn:
+          mapping.generatedColumn +
+          (mapping.generatedLine === 1 ? offset.column : 0),
+      });
+    });
+  });
 }
 
 /**
@@ -456,6 +491,7 @@ function resolveMetroOutputBundle(projectRoot) {
 module.exports = {
   buildModuleSourceMap,
   buildNormalizePath,
+  eachMetroMapping,
   extractLocs,
   getBundlePath,
   isFileReadable,
