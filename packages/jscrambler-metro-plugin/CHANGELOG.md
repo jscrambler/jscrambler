@@ -1,5 +1,11 @@
 # jscrambler-metro-plugin
 
+## 9.1.4
+
+### Patch Changes
+
+- [cb3fd3b]: prevent source content error and old source-map version override in metro plugin
+
 ## 9.1.3
 
 ### Patch Changes
