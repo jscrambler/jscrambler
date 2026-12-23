@@ -1,5 +1,12 @@
 # jscrambler-metro-plugin
 
+## 9.1.5
+
+### Patch Changes
+
+- [8c0d8b3]: Updated dependencies
+  - jscrambler@8.22.3
+
 ## 9.1.4
 
 ### Patch Changes

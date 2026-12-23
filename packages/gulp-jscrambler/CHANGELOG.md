@@ -1,5 +1,12 @@
 # gulp-jscrambler
 
+## 8.6.6
+
+### Patch Changes
+
+- [8c0d8b3]: Updated dependencies
+  - jscrambler@8.22.3
+
 ## 8.6.5
 
 ### Patch Changes

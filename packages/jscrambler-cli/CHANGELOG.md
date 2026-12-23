@@ -1,5 +1,11 @@
 # jscrambler
 
+## 8.22.3
+
+### Patch Changes
+
+- [8c0d8b3]: Bump axios to v1.22.0
+
 ## 8.22.2
 
 ### Patch Changes
